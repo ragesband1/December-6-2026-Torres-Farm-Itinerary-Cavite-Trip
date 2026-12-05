@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎄 Torres Farm Itinerary — Cavite Trip 🎆</title>
+<style>
+:root{
+  --bg1:#07160c; --bg2:#0e2b18;
+  --card:rgba(255,255,255,.065);
+  --line:rgba(255,255,255,.15);
+  --gold:#ffd166; --red:#ff5d6c; --green:#37c96b;
+  --txt:#f4f7ef; --dim:#b9c9b4;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  color:var(--txt);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, #17345a 0%, transparent 60%),
+    radial-gradient(900px 520px at -10% 28%, #12331f 0%, transparent 55%),
+    linear-gradient(180deg, var(--bg1), var(--bg2) 55%, #0a1a10);
+  min-height:100vh; overflow-x:hidden;
+}
+/* ---------- fx canvases ---------- */
+#snow{position:fixed; inset:0; z-index:1; pointer-events:none;}
+#fw{position:fixed; inset:0; z-index:60; pointer-events:none;}
+/* ---------- cursor trail ---------- */
+.trail-emoji{position:fixed; z-index:70; pointer-events:none; font-size:22px; will-change:transform,opacity;
+  animation:trailUp .9s ease-out forwards;}
+.trail-spark{position:fixed; z-index:69; pointer-events:none; width:7px; height:7px; border-radius:50%;
+  background:radial-gradient(circle,#fff7c4,#ffb703 60%,transparent);
+  animation:sparkOut .55s ease-out forwards;}
+@keyframes trailUp{0%{transform:translate(0,0) scale(1) rotate(0deg); opacity:1;}
+  100%{transform:translate(0,-34px) scale(.45) rotate(28deg); opacity:0;}}
+@keyframes sparkOut{0%{transform:translate(0,0) scale(1); opacity:1;}
+  100%{transform:translate(var(--dx),var(--dy)) scale(.15); opacity:0;}}
+/* ---------- layout ---------- */
+.wrap{position:relative; z-index:5; max-width:980px; margin:0 auto; padding:0 14px 70px;}
+.hero{position:relative; z-index:5; text-align:center; padding:clamp(30px,6vw,64px) 16px 8px;}
+.badge{display:inline-block; background:rgba(255,209,102,.14); border:1px solid rgba(255,209,102,.45);
+  color:var(--gold); border-radius:999px; padding:6px 16px; font-size:clamp(11px,2.6vw,14px);
+  letter-spacing:.14em; font-weight:600;}
+.hero h1{font-size:clamp(26px,6.4vw,52px); margin:14px 0 8px; line-height:1.15;
+  background:linear-gradient(180deg,#fff3cd,#ffd166 55%,#ff8fa3);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:0 10px 40px rgba(255,140,60,.18);}
+.hero .sub{color:var(--dim); font-size:clamp(13px,3vw,16px); max-width:730px; margin:0 auto; line-height:1.6;}
+.datebox{margin-top:16px; display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap;}
+.datebox input{background:rgba(0,0,0,.35); border:1px solid var(--line); color:var(--txt);
+  border-radius:12px; padding:10px 14px; font-size:14px; outline:none;}
+.datebox input:focus{border-color:var(--gold);}
+.datebox .lbl{color:var(--dim); font-size:13px;}
+/* ---------- sticky control bar ---------- */
+.bar{position:sticky; top:8px; z-index:50; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
+  padding:10px; max-width:920px; margin:12px auto 4px;}
+.btn{border:1px solid var(--line); background:rgba(10,26,16,.78); color:var(--txt);
+  border-radius:999px; padding:10px 16px; font-size:clamp(12px,2.8vw,14px); font-weight:600;
+  cursor:pointer; backdrop-filter:blur(8px); transition:.18s; white-space:nowrap;}
+.btn:hover{transform:translateY(-2px); border-color:var(--gold); box-shadow:0 6px 22px rgba(255,209,102,.22);}
+.btn:active{transform:scale(.96);}
+.btn.gold{background:linear-gradient(180deg,#ffd166,#f4a63a); color:#241a05; border-color:#ffe29a;}
+.btn.red{background:linear-gradient(180deg,#ff5d6c,#d63a56); color:#fff; border-color:#ff97a1;}
+.btn.on{box-shadow:0 0 0 2px var(--green) inset, 0 0 18px rgba(55,201,107,.35); border-color:var(--green);}
+/* ---------- section headings ---------- */
+.sec{margin-top:34px;}
+.sec>h2{font-size:clamp(20px,4.6vw,30px); color:var(--gold); margin-bottom:4px;
+  text-shadow:0 0 26px rgba(255,209,102,.3);}
+.sec>.lead{color:var(--dim); font-size:clamp(12px,2.8vw,14.5px); margin-bottom:14px; line-height:1.55;}
+/* ---------- timeline ---------- */
+.timeline{position:relative; margin:20px 0 6px;}
+.timeline::before{content:""; position:absolute; left:26px; top:6px; bottom:6px; width:3px;
+  background:linear-gradient(180deg,var(--gold),var(--red),var(--green)); border-radius:3px; opacity:.55;}
+.tl-item{display:flex; gap:13px; align-items:flex-start; width:calc(100% - 42px); text-align:left;
+  margin:0 0 14px 42px; position:relative; padding:14px 16px;
+  background:var(--card); border:1px solid var(--line); border-radius:18px; color:var(--txt);
+  cursor:pointer; transition:.18s; backdrop-filter:blur(6px);}
+.tl-item:hover{transform:translateY(-2px) scale(1.008); border-color:var(--gold);
+  box-shadow:0 8px 30px rgba(255,209,102,.16);}
+.tl-dot{position:absolute; left:-23px; top:24px; width:13px; height:13px; border-radius:50%;
+  background:var(--gold); box-shadow:0 0 12px var(--gold); border:2px solid #14231a;}
+.tl-emoji{font-size:clamp(26px,5vw,34px); line-height:1.1; filter:drop-shadow(0 3px 8px rgba(0,0,0,.5));}
+.tl-body{flex:1; min-width:0;}
+.tl-time{display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--gold);
+  background:rgba(255,209,102,.12); border:1px solid rgba(255,209,102,.35);
+  padding:3px 10px; border-radius:999px; margin-bottom:6px;}
+.tl-body h3{font-size:clamp(15px,3.4vw,18px); margin-bottom:4px;}
+.tl-body p{color:var(--dim); font-size:clamp(12.5px,2.9vw,14px); line-height:1.5;}
+.tl-hint{display:block; margin-top:8px; font-size:11.5px; color:#8fa88b;}
+.donebadge{display:none; margin-left:8px; font-size:11px; background:rgba(55,201,107,.18);
+  border:1px solid rgba(55,201,107,.5); color:var(--green); border-radius:999px; padding:2px 8px; vertical-align:middle;}
+.tl-item.done{border-color:rgba(55,201,107,.55); background:rgba(55,201,107,.07);}
+.tl-item.done .donebadge{display:inline-block;}
+.tl-item.done h3{color:var(--green);}
+/* ---------- info cards ---------- */
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); gap:14px;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px 18px;
+  cursor:pointer; transition:.18s; text-align:left; color:var(--txt); backdrop-filter:blur(6px); width:100%;}
+.card:hover{transform:translateY(-3px); border-color:var(--gold); box-shadow:0 10px 34px rgba(255,209,102,.14);}
+.card .c-emoji{font-size:34px;}
+.card h3{margin:8px 0 4px; font-size:16.5px; color:var(--gold);}
+.card p{color:var(--dim); font-size:13px; line-height:1.5;}
+.card .c-extra{margin-top:10px; font-size:14px; font-weight:700; color:#ffe9b3;}
+/* ---------- dialog ---------- */
+.overlay{position:fixed; inset:0; z-index:100; background:rgba(3,10,6,.68); backdrop-filter:blur(5px);
+  display:none; align-items:center; justify-content:center; padding:16px;}
+.overlay.show{display:flex; animation:fadeIn .18s ease;}
+@keyframes fadeIn{from{opacity:0;} to{opacity:1;}}
+.dialog{position:relative; width:min(580px,94vw); max-height:84vh; overflow-y:auto;
+  background:linear-gradient(180deg,#133021,#0b1e13);
+  border:1.5px solid rgba(255,209,102,.6); border-radius:24px; padding:30px 24px 22px;
+  box-shadow:0 24px 90px rgba(0,0,0,.65), 0 0 46px rgba(255,209,102,.14);
+  animation:popIn .3s cubic-bezier(.2,1.5,.4,1);}
+@keyframes popIn{0%{transform:scale(.55) translateY(26px); opacity:0;}
+  70%{transform:scale(1.04);} 100%{transform:scale(1) translateY(0); opacity:1;}}
+.dialog.festive::before,.dialog.festive::after{position:fixed; font-size:30px; z-index:101;
+  animation:bob 1.6s ease-in-out infinite alternate; pointer-events:none;}
+.dialog.festive::before{content:"🎄"; top:14px; left:16px;}
+.dialog.festive::after{content:"🎆"; bottom:16px; right:20px; animation-delay:.5s;}
+@keyframes bob{from{transform:translateY(-4px) rotate(-6deg);} to{transform:translateY(5px) rotate(7deg);}}
+.dlg-x{position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:50%;
+  border:1px solid var(--line); background:rgba(0,0,0,.4); color:var(--txt); font-size:15px; cursor:pointer; transition:.15s;}
+.dlg-x:hover{background:var(--red); border-color:var(--red); transform:rotate(90deg);}
+.dlg-emoji{font-size:46px; text-align:center; filter:drop-shadow(0 4px 14px rgba(255,209,102,.4));}
+.dlg-time{display:block; text-align:center; margin:10px auto 4px; width:fit-content;
+  font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--gold);
+  background:rgba(255,209,102,.12); border:1px solid rgba(255,209,102,.4); padding:4px 12px; border-radius:999px;}
+.dialog h2{text-align:center; font-size:clamp(19px,4.4vw,24px); color:#ffe9b3; margin:6px 0 12px;}
+.dlg-body{color:#dfe8d9; font-size:14.5px; line-height:1.65;}
+.dlg-body p{margin-bottom:10px;}
+.dlg-body ul{list-style:none; margin:6px 0 12px;}
+.dlg-body li{padding:7px 0 7px 4px; border-bottom:1px dashed rgba(255,255,255,.12); font-size:14px;}
+.dlg-body li:last-child{border-bottom:none;}
+.dlg-body .money{color:var(--gold); font-weight:700;}
+.dlg-body .tag{display:inline-block; background:rgba(255,93,108,.16); border:1px solid rgba(255,93,108,.45);
+  color:#ffb3bb; font-size:11px; border-radius:999px; padding:2px 9px; margin-left:6px;}
+.dlg-body input[type=number], .dlg-body input[type=text]{background:rgba(0,0,0,.35); border:1px solid var(--line);
+  color:var(--txt); border-radius:10px; padding:9px 12px; font-size:15px; width:110px; outline:none;}
+.dlg-body input:focus{border-color:var(--gold);}
+.dlg-body label.pack{display:flex; gap:10px; align-items:flex-start; padding:8px 6px; cursor:pointer;
+  border-bottom:1px dashed rgba(255,255,255,.12); border-radius:8px; font-size:14px;}
+.dlg-body label.pack:hover{background:rgba(255,209,102,.07);}
+.dlg-body label.pack input{width:17px; height:17px; accent-color:var(--green); margin-top:2px; flex-shrink:0;}
+.dlg-body label.pack.done span{color:var(--green); text-decoration:line-through;}
+.dlg-body a{color:var(--gold); text-decoration:underline; word-break:break-all;}
+.dlg-actions{margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+.budget-row{display:flex; justify-content:space-between; gap:10px; padding:8px 4px;
+  border-bottom:1px dashed rgba(255,255,255,.14); font-size:14px;}
+.budget-row.total{border-bottom:none; margin-top:6px; padding-top:12px; border-top:2px solid rgba(255,209,102,.5);
+  font-size:16px; font-weight:800; color:var(--gold);}
+/* ---------- vault drawer ---------- */
+.drawer-overlay{position:fixed; inset:0; z-index:110; background:rgba(3,10,6,.6); backdrop-filter:blur(4px);
+  display:none;}
+.drawer-overlay.show{display:block; animation:fadeIn .18s;}
+.drawer{position:fixed; top:0; right:-420px; width:min(420px,94vw); height:100dvh; z-index:111;
+  background:linear-gradient(180deg,#11291c,#0a1c11); border-left:1.5px solid rgba(255,209,102,.5);
+  box-shadow:-20px 0 60px rgba(0,0,0,.6); transition:right .32s cubic-bezier(.2,1,.3,1);
+  padding:22px 18px; overflow-y:auto;}
+.drawer.open{right:0;}
+.drawer h2{color:var(--gold); font-size:22px; margin-bottom:6px;}
+.drawer .d-sub{color:var(--dim); font-size:13px; line-height:1.55; margin-bottom:16px;}
+.drawer input[type=text]{width:100%; background:rgba(0,0,0,.35); border:1px solid var(--line);
+  color:var(--txt); border-radius:12px; padding:12px 14px; font-size:14px; outline:none; margin-bottom:10px;}
+.drawer input[type=text]:focus{border-color:var(--gold);}
+.drawer .btn{width:100%; border-radius:14px; margin-bottom:8px;}
+.vault-item{background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:16px;
+  padding:13px 14px; margin-bottom:10px; animation:popIn .25s;}
+.vault-item .v-name{font-weight:700; font-size:14.5px; color:#ffe9b3; word-break:break-word;}
+.vault-item .v-meta{color:var(--dim); font-size:11.5px; margin:4px 0 10px;}
+.vault-item .v-btns{display:flex; gap:8px; flex-wrap:wrap;}
+.vault-item .v-btns .btn{width:auto; padding:8px 13px; font-size:12.5px; margin:0;}
+.btn.danger{border-color:rgba(255,93,108,.6); color:#ffb3bb;}
+.btn.danger:hover{background:rgba(255,93,108,.2); border-color:var(--red); box-shadow:0 0 18px rgba(255,93,108,.3);}
+/* ---------- VR ---------- */
+#vr{position:fixed; inset:0; z-index:90; display:none; background:#000;}
+#vr.show{display:block;}
+#pano{position:absolute; inset:0; width:100%; height:100%; cursor:grab; touch-action:none;}
+#pano.grabbing{cursor:grabbing;}
+.vr-hud{position:absolute; top:0; left:0; right:0; display:flex; gap:10px; align-items:center;
+  flex-wrap:wrap; padding:12px 14px; z-index:91; pointer-events:none;}
+.vr-hud>*{pointer-events:auto;}
+.vr-hud .pill{background:rgba(4,12,8,.75); border:1px solid rgba(255,209,102,.4); color:var(--gold);
+  border-radius:999px; padding:8px 14px; font-size:clamp(11px,2.6vw,13px); font-weight:600; backdrop-filter:blur(6px);}
+.vr-note{position:absolute; bottom:16px; left:0; right:0; text-align:center; color:#e9dfc7;
+  font-size:clamp(11px,2.7vw,13.5px); z-index:91; text-shadow:0 2px 8px #000; padding:0 14px;}
+/* ---------- toasts ---------- */
+#toasts{position:fixed; bottom:18px; left:0; right:0; z-index:120; display:flex; flex-direction:column;
+  gap:8px; align-items:center; pointer-events:none;}
+.toast{background:rgba(8,22,13,.92); border:1px solid rgba(255,209,102,.55); color:#ffe9b3;
+  border-radius:999px; padding:11px 20px; font-size:13.5px; font-weight:600;
+  box-shadow:0 10px 34px rgba(0,0,0,.5); animation:toastIn .3s cubic-bezier(.2,1.4,.4,1);}
+@keyframes toastIn{from{transform:translateY(18px) scale(.8); opacity:0;} to{transform:none; opacity:1;}}
+.toast.out{transition:.4s; opacity:0; transform:translateY(10px);}
+footer{position:relative; z-index:5; text-align:center; color:#7e947b; font-size:12.5px;
+  padding:26px 16px 40px; line-height:1.7;}
+@media (max-width:640px){
+  .timeline::before{left:16px;}
+  .tl-item{margin-left:32px; width:calc(100% - 32px); padding:12px 12px;}
+  .tl-dot{left:-19px;}
+  .bar{gap:6px; padding:8px;}
+  .btn{padding:9px 12px;}
+}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="fw"></canvas>
+
+<header class="hero">
+  <span class="badge">✦ CAVITE FAMILY TRIP ✦ DECEMBER 2026 ✦</span>
+  <h1>🎄 TORRES FARM &amp; RESORT 🎆</h1>
+  <p class="sub">Governor's Drive, Brgy. Sabang, Naic, Cavite — ang “Happiest Place in Cavite”!
+  Ito ang buong-buong itineraro ng ating day trip: may <b>interactive na timeline</b>, <b>VR 360° view</b>,
+  <b>paskong musika at sound effects</b>, <b>lusis + fireworks</b>, at <b>trip vault</b> para i-save ang plano.
+  Pindutin ang bawat isa — lahat may dialog box! 🎁</p>
+  <div class="datebox">
+    <span class="lbl">📅 Petsa ng trip:</span>
+    <input type="date" id="tripDate" aria-label="Petsa ng trip">
+    <span class="lbl" id="dateNice"></span>
+  </div>
+</header>
+
+<nav class="bar" aria-label="Mga kontrol">
+  <button class="btn gold" id="btnMusic">🎵 Pasko Music: OFF</button>
+  <button class="btn" id="btnSfx">🔊 Sound FX: ON</button>
+  <button class="btn red" id="btnShow">🎇 FIREWORKS SHOW!</button>
+  <button class="btn" id="btnVr">🥽 360° VR MODE</button>
+  <button class="btn gold" id="btnVault">🗄️ TRIP VAULT</button>
+</nav>
+
+<main class="wrap">
+  <section class="sec" id="itinerary">
+    <h2>🗺️ One-Day Itinerary</h2>
+    <p class="lead">Isang araw na puno ng sayang kwento. 👉 <b>Click ang bawat stops</b> para lumabas ang dialog
+    box na may detalye, tips, at gastos. Click sa <i>labas</i> ng dialog box para mawala ito — tapos may
+    puting-bulong fireworks ka pa! ✨</p>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section class="sec" id="extras">
+    <h2>🎁 Mahahalagang Detalye</h2>
+    <p class="lead">Click ang bawat card — may kanya-kanya silang dialog box na laman. 💬</p>
+    <div class="grid">
+      <button class="card" data-dlg="budget">
+        <div class="c-emoji">💰</div>
+        <h3>Budget ng Trip</h3>
+        <p>Entrance, cottage, pagkain, gas, at siyempre — pambili ng lusis! 😆</p>
+        <div class="c-extra" id="budgetSummary">₱9,800 • 10 pax</div>
+      </button>
+      <button class="card" data-dlg="packing">
+        <div class="c-emoji">🎒</div>
+        <h3>Packing Checklist</h3>
+        <p>Huwarang mga dadalhin. May mga checkbox ito — i-check habang nag-iimpake ka!</p>
+        <div class="c-extra" id="packSummary">0 / 14 nakaimpake</div>
+      </button>
+      <button class="card" data-dlg="tips">
+        <div class="c-emoji">💡</div>
+        <h3>Tips &amp; Paalala</h3>
+        <p>Mga sikretong tips para maging perpekto ang araw ninyo sa Torres Farm.</p>
+        <div class="c-extra">8 na gold tips ✨</div>
+      </button>
+      <button class="card" data-dlg="directions">
+        <div class="c-emoji">🗺️</div>
+        <h3>Paano Pumunta</h3>
+        <p>Kotse man o bus — may ruta rito papuntang Naic, Cavite.</p>
+        <div class="c-extra">~2 oras mula Manila 🚗</div>
+      </button>
+      <button class="card" data-dlg="contact">
+        <div class="c-emoji">📞</div>
+        <h3>Contact &amp; Info</h3>
+        <p>Address, oras, contact number, at official pages ng Torres Farm.</p>
+        <div class="c-extra">8:00 AM – 11:00 PM daily ⏰</div>
+      </button>
+      <button class="card" data-dlg="safety">
+        <div class="c-emoji">🧨</div>
+        <h3>Lusis Safety Guide</h3>
+        <p>Paputok sa gabi = masaya PERO safety muna bago ang lahat. Basahin ito!</p>
+        <div class="c-extra">SAFETY FIRST 🔥</div>
+      </button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  🎄 Ginawa with 💚 para sa atin — Torres Farm &amp; Resort, Naic, Cavite • December 2026<br>
+  💾 Ang mga save mo ay naka-istore sa browser na ito (localStorage) — walang internet na kailangan.<br>
+  Maligayang Pasko at Ingat sa biyahe! 🎅✨
+</footer>
+
+<!-- dialog box -->
+<div class="overlay" id="dlgOverlay">
+  <div class="dialog festive" id="dlgBox" role="dialog" aria-modal="true">
+    <button class="dlg-x" id="dlgClose" aria-label="Isara">✕</button>
+    <div class="dlg-emoji" id="dlgEmoji">💬</div>
+    <span class="dlg-time" id="dlgTime" hidden></span>
+    <h2 id="dlgTitle">Dialog</h2>
+    <div class="dlg-body" id="dlgBody"></div>
+    <div class="dlg-actions" id="dlgActions"></div>
+  </div>
+</div>
+
+<!-- vault drawer -->
+<div class="drawer-overlay" id="vaultOverlay"></div>
+<aside class="drawer" id="vaultDrawer" aria-label="Trip Vault">
+  <h2>🗄️ Trip Vault</h2>
+  <p class="d-sub">I-save dito ang buong estado ng plano mo: mga tapos na stops, checklist, petsa, at bilang
+  ng tao. Puwede mo ring i-load muli o burahin — lahat naka-save sa browser (localStorage).</p>
+  <input type="text" id="planName" placeholder="Pangalan ng plano (ex: Torres Dec 2026 🎄)" maxlength="60">
+  <button class="btn gold" id="btnSavePlan">💾 I-save ang plano ngayon</button>
+  <div style="height:8px"></div>
+  <div id="vaultList"></div>
+  <button class="btn danger" id="btnWipe">💣 Burahin ang LAHAT ng plans</button>
+</aside>
+
+<!-- VR 360 mode -->
+<div id="vr">
+  <canvas id="pano"></canvas>
+  <div class="vr-hud">
+    <span class="pill" id="vrCompass">🧭 0°</span>
+    <span class="pill">🥽 VR MODE — i-drag para tumanaw • click ang mga glow na 🎯 spots</span>
+    <button class="btn red" id="vrExit">✕ Isara</button>
+  </div>
+  <div class="vr-note">👇 Hanapin ang mga kumikinang na marker: Pool 🏊 • Cottages 🏡 • Videoke 🎤 • Christmas Tree 🎄 • Souvenir 🛍️</div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const peso = n => '\u20B1' + Math.round(n).toLocaleString('en-PH');
+const clampN = (n,a,b) => Math.min(b, Math.max(a, n));
+
+/* ================= ITINERARY DATA (base sa totoong info ng Torres Farm, Naic Cavite) ================= */
+const ITINERARY = [
+{id:'i1', time:'4:30 AM', emoji:'🧳', title:'Gising + last-minute packing!', cost:'Wala pang gastusin 💸',
+ short:'Maagang gising para hindi ma-initan sa biyahe. Ihanda ang cooler, yelo, at mga damit na pwedeng mabasa!',
+ desc:'Alis tayo nang maaga para iwas-traffic sa Aguinaldo Highway at masulit ang buong araw sa resort. Doble-check ang cooler (dapat may yelo na!), mga tuwalya, extra damit, sunscreen, charger, at mga gamit ng mga bata. Isabay na ang speaker para sa Christmas playlist sa cottage.',
+ tips:['Dala ng cash na may barya — may toll at mga bayaran sa resort','Ipakaba ang mga delikadong gamit (videoke mic, phone)','Huwag kalimutan ang medicine kit: Biogesic, Loperamide, alcohol','Check ang weather app kung didisgrasya ba ng ulan 🌦️']},
+{id:'i2', time:'5:00 AM', emoji:'🚗', title:'Alis na! Road trip → Naic, Cavite', cost:'Gas + toll ≈ \u20B11,800 (round trip)',
+ short:'Manila → CAVITEX/Coastal → Aguinaldo Hwy → Governor’s Drive, Brgy. Sabang, Naic. Roughly 2 oras.',
+ desc:'Sakay na! Daan tayo sa CAVITEX (o Coastal Road) papuntang Kawit, tapos tuloy-tuloy sa Aguinaldo Highway hanggang makarating sa Governor’s Drive sa Naic. Search lang sa Waze: “Torres Farm and Resort, Governor’s Drive, Naic”. May pandesal stop sa daan para sa merienda ng umaga ☕',
+ tips:['Maaga pa kaya maluwag ang traffic — sulitin!','Pumalit sa driver pag napagod (road trip etiquette 😄)','Full tank bago umalis + check ang tires','Lakas ng signal sa Cavite ay okay naman — download ng offline maps para sigurado']},
+{id:'i3', time:'7:00 AM', emoji:'🏡', title:'DATING SA TORRES FARM — check-in at bayad!', cost:'Entrance ≈ \u20B1199–\u20B1290/head • kids mas mura',
+ short:'403 Governor’s Drive, Brgy. Sabang, Naic, Cavite. Open 8AM–11PM. Magbayad sa gate at suotin ang wristband!',
+ desc:'Andito na tayo sa “Happiest Place in Cavite”! 🎉 Sa gate, pipili tayo ng package — may day tour lang (~\u20B1199–\u20B1260) at day tour with swimming (~\u20B1220–\u20B1290; mas mura para sa mga bata). Pagkatapos magbayad, pili ng cottage/nipa hut na uuwian natin buong araw. Tandaan: mga presyong ito ay estimate lang — tawagan muna baya pumunta!',
+ tips:['Tawag muna: 0977-841-1643 o 0917-180-0997 para sa latest rates','May nagsabi na mas mura pag early bird — dating agad! 🐦','Dala ng valid ID kung may hihinging discount','Wristband: huwag tanggalin hanggang hindi pa umuwi','I-inspect ang cottage BAGO umalis para walang patong na damage charge']},
+{id:'i4', time:'7:30 AM', emoji:'📸', title:'Agahan + picture-picture sa paligid', cost:'Baon na natin ito 🍞',
+ short:'Habang maaga at konti pa ang tao — perfect sa group photos at sa maaliwalas na farm vibe!',
+ desc:'Bumaba muna ng agahan sa cottage — mainit na coffee, pandesal, at adobo-flakes vibes. Pagkatapos kumain, ipasya ang paligid: ang ganda ng mga cottage, halaman, at ng buong resort pag umaga. Ito na ang best time para sa mga solo at couple shots bago pa magsiksikan!',
+ tips:['Golden hour pa ang umaga — maganda ang lighting 📷','Isuot ang matching shirts para sa group pic 👕','Huwag mag-iwan ng kalat sa mga picture spot','Magpareserve ng magandang spot malapit sa pool']},
+{id:'i5', time:'8:30 AM', emoji:'🏊', title:'SWIMMING TIME — pool + water slide!', cost:'Included na sa entrance w/ swimming',
+ short:'May adult pool, kiddie pool, at water slide ang Torres Farm. Sunscreen muna bago lumusong!',
+ desc:'MOMENT NA HINDI MAKALIMUTAN! 🌊 Punta sa kiddie pool para sa mga bata at malaking pool para sa mga malalaki — may water slide pa! Maglagay ng sunscreen 15 minuto bago maligo, at bantayan ang mga bata sa gilid. Ihandog ang mga floater at armbands ng mga batang hindi pa marunong lumangoy.',
+ tips:['30 minuto muna pagkatapos kumain bago lumusong 🍽️→🏊','Bantayan ang mga bata — HINDI pwedeng mawalan ng tingin','May lifeguard man o wala, kayo pa rin ang first responder','Dala ng extra tuwalya — basang-basa talaga kayo dito']},
+{id:'i6', time:'10:30 AM', emoji:'🌿', title:'Farm stroll + laro sa grounds', cost:'Libre na leisure 💚',
+ short:'May basketball court, tennis court, at outdoor entertainment area — magdala ng bola o frisbee!',
+ desc:'Panahon para magpalamig mula sa pool. Maglakad-lakad sa buong farm, magpicture sa mga paligid, at maglaro sa malaking grounds ng resort. May basketball court at tennis court sila — dala ng bola! May souvenir shop din sa loob kung saan makakabili ng mga pasalubong habang maaga pa.',
+ tips:['Dala ng frisbee o badminton set sa trunk','Mag-refill ng tubig — mainit sa tanghaling-tapat','Visit na ang souvenir shop para alam na ang presyo ng pasalubong','Picture sa mga farm animals at plants kung meron — huwag pakakainin!']},
+{id:'i7', time:'12:00 NN', emoji:'🍗', title:'LUNCH — ihaw-ihaw sa cottage!', cost:'≈ \u20B1250/head (baon + inihaw)',
+ short:'Kainan na! May restaurant din sa loob kung ayaw maghanda. Share-share sa grilled na karne at kanin.',
+ desc:'Ang pinakamainit na bahagi ng araw — dinner na—este, LUNCH pala! 😄 Ihawin ang mga nakacheck sa BBQ, magdala ng kanin, at kumain nang sabay-sabay sa cottage. Kung tinamad magluto, may restaurant naman sa loob ng resort. After lunch, tulog muna o kuwentuhan ng 30 minuto bago mag-swimming ulit!',
+ tips:['Magdala ng own grill/ihawan o tanungin ang staff kung may bayad ba sa grill','Ice + cooler = fresh na pagkain hanggang hapon','Magsauli ng kalat — may trash bins naman sa paligid','Tulog muna ng konti pagkatapos kumain (sapin ng mats) 😴']},
+{id:'i8', time:'1:30 PM', emoji:'🎤', title:'VIDEOKE + Games hour!', cost:'May videoke sa loob / dala ng sarili',
+ short:'Kanta hanggang mapaos! Plus: bingo, pusoy dos (friendly lang!), o Pinoy Henyo.',
+ desc:'ANG PINAKAMAKULAY NA BAHAGI! 🎶 Kunin ang videoke (o idugtong ang sariling speaker), at kantahan ng mga Christmas at OPM classics. Para sa mga ayaw kumanta: bingo, card games, o Pinoy Henyo. Ang mga nanalo may prize na pasalubong mula sa “bank” ng barkada! 😂',
+ tips:['Volume consideration sa ibang guests — para tayong lahat doon','I-rotate ang mic para lahat makakanta','Maghanda ng maliit na prizes (chocolates!) para sa winners','I-charge ang powerbank habang may kuryente sa cottage']},
+{id:'i9', time:'3:00 PM', emoji:'🥤', title:'Merienda + last swim (chill vibes)', cost:'≈ \u20B150/head (inomin + snacks)',
+ short:'Halo-halo o mais con yelo vibes (dala natin!), tapos huling lubog sa pool bago magbiyahe pauwi.',
+ desc:'Meryenda time sa hapon! Labas ang mga snacks at cold drinks — perfect habang nagpapalamig. Pagkatapos, huling swimming session bago mag-impake. Ito na rin ang time para mag-shower at magpalit ng malinis na damit para sa biyahe pauwi.',
+ tips:['Huling call sa pool mga 4:00 PM para may time mag-shower','Isaulik ang cottage na malinis — good karma 🧹','Magsimula nang mag-impake ng hindi pa nagagamit','Kumusta ang mga bata kung pagod na — dapat may tulog sa byahe']},
+{id:'i10', time:'4:30 PM', emoji:'📷', title:'GROUP PHOTO + pack-up time!', cost:'Memories — priceless 💛',
+ short:'Jump shot sa harap ng Torres Farm sign! Timer mode o tripod — lahat kasama sa picture!',
+ desc:'BAGO UMAALIS — GROUP PHOTO! Kunin ang phone, hanapin ang magandang background (resort sign, garden, o cottage), at mag-jump shot. Timer mode o tripod para kasama ang photographer sa picture. Habang nagpipicture, kasabay na ang pack-up ng mga gamit sa sasakyan.',
+ tips:['I-check ang bawat corner ng cottage — baka may nalimutan!','Phone/charger/wallet — DAPAT nasa bag na, hindi sa cottage','Picture ng cottage number para sa next visit','Kung may time pa: isang family pic na candid habang nagbubuhat ng bags 😆']},
+{id:'i11', time:'5:00 PM', emoji:'🛍️', title:'Check-out + pasalubong run!', cost:'Souvenir ≈ \u20B1600 total',
+ short:'Bayad sa mga extras, tapos daan sa souvenir shop bago umalis. Ref magnet, keychain, shirts!',
+ desc:'Oras na para mag-checkout! Magbayad ng mga extras (grill, cottage add-ons, kung ano mang na-order). Tapos last stop: souvenir shop — pasalubong para sa mga tahanan: ref magnets, keychains, o shirts na may Torres Farm mark. Support local! 🇵🇭',
+ tips:['Tanungin ang official receipt para sa lahat ng bayad','Mag-ingat sa fake “cottage damage” charges — inspect baya umalis','Dala ng eco bag para sa mga souvenir','Bago tuluyang umalis: CR break + tubig para sa byahe 🚰']},
+{id:'i12', time:'5:30 PM', emoji:'🌆', title:'Bye Torres Farm — uwi na… pero HINDI pa tapos ang araw! 👀', cost:'Gas na ang natira sa budget',
+ short:'Biyahe pauwi nang maaga para iwas-traffic sa Aguinaldo Highway pag gabi na.',
+ desc:'Paalam, Torres Farm! 🥹 Uwi na tayo nang maaga para hindi tayo mabundat sa traffic ng Aguinaldo Highway pag-gabi. Sa byahe: tulog ang iba, kwentuhan ang iba, at May SECRET SURPRISE na naghihintay sa bahay… may pa-UNVEILING ng fireworks at lusis pagdating! 🧨',
+ tips:['Kumain ng meryenda sa byahe kung nagugutom na','Biyahe pa lang: start ng Christmas playlist para sa vibes 🎶','Text ang bahay na papunta na — para handa na ang surprise!','Ingat sa drive — kapag antok na, pumalit o huminga ng hangin']},
+{id:'i13', time:'7:30 PM', emoji:'🎆', title:'DATI NA SA BAHAY — LUSIS & FIREWORKS NIGHT! 🧨', cost:'≈ \u20B1700 na paputok at lusis',
+ short:'Backyard fireworks + lusis show habang may Christmas playlist at kainan ulit. SAFETY FIRST!',
+ desc:'ANG GRAND FINALE NG ARAW NATIN! 🎇 Sa backyard: ilabas ang mga lusis, fountain, at legal na paputok. Paikot ang Christmas playlist, may kape at tinapay, at ang mga bata ay nasa loob ng bahay na naka-bantay ng matatanda. Ito ang “double celebration” — extension ng saya sa Torres Farm hanggang sa atin! MERRY CHRISTMAS, FAMILY! 🎄',
+ tips:['LEGAL NA PAPUTOK LANG — walang 5-star o super Giant!','Malayo sa mga puno, sasakyan, at mga kable ng kuryente','May handa na bucket ng tubig o sandali Sakali mang magka-apoy 🪣','Walang paputok na pinapasikad ng kamay — lupa lang palagi!','Mga bata: watch lang sa loob ng bahay, bintana ang view 😄']}
+];
+
+/* ================= MGA DIALOG CONTENT (cards) ================= */
+const PER_PAX = [
+  ['Entrance (day tour + swimming)', 290],
+  ['Pagkain (baon + inihaw + ulam)', 250],
+  ['Tubig, yelo at ibang inomin', 50]
+];
+const FIXED = [
+  ['Cottage / nipa hut (buong araw)', 800],
+  ['Gas + toll (round trip mula Manila)', 1800],
+  ['Pasalubong at souvenir', 600],
+  ['Lusis at mga paputok (gabi)', 700]
+];
+const PACKING = [
+  ['towel','🧖','Tuwalya (2 bawat isa kung pwede)'],
+  ['clothes','👕','Extra damit + pambahay (basang-basa tayo!)'],
+  ['sunscreen','🧴','Sunscreen SPF50 + after-sun lotion'],
+  ['floaters','🛟','Floaters / armbands ng mga bata'],
+  ['cooler','🧊','Cooler + YELONG YELO (maraming-marami!)'],
+  ['food','🍖','Baon: karne for ihaw, kanin, ulam, snacks'],
+  ['water','🚰','Tubig — marami, mas marami!'],
+  ['speaker','🔊','Speaker + videoke mic (KANTA TAYO! 🎤)'],
+  ['charger','🔌','Powerbank + chargers + extension cord'],
+  ['medkit','💊','Medicine kit: Biogesic, loperamide, alcohol, band-aid'],
+  ['cash','💵','CASH na may barya (toll, entrance, souvenir)'],
+  ['trash','🗑️','Eco bags + trash bags (Clean as we go!)'],
+  ['toys','🪀','Bola / frisbee / cards / bingo para sa games'],
+  ['fireworks','🧨','Lusis at legal na paputok para sa gabi (SAFETY FIRST!)']
+];
+
+/* ================= STATE + localStorage ================= */
+const LS_CUR='tf_current_v1', LS_PLANS='tf_plans_v1';
+let state = {done:{}, packing:{}, tripDate:'', pax:10};
+function saveCurrent(){ try{ localStorage.setItem(LS_CUR, JSON.stringify(state)); }catch(e){} }
+function loadCurrent(){ try{ const s=JSON.parse(localStorage.getItem(LS_CUR)||'null'); if(s) state=Object.assign({done:{},packing:{},tripDate:'',pax:10}, s); }catch(e){} }
+function getPlans(){ try{ return JSON.parse(localStorage.getItem(LS_PLANS)||'[]'); }catch(e){ return []; } }
+function setPlans(p){ try{ localStorage.setItem(LS_PLANS, JSON.stringify(p)); }catch(e){} }
+
+/* ================= BUDGET ================= */
+function budgetRows(pax){
+  let rows = PER_PAX.map(([n,v])=>`<div class="budget-row"><span>${n} <span class="tag">per head</span></span><span class="money">${peso(v)} × ${pax}</span></div>`).join('');
+  rows += FIXED.map(([n,v])=>`<div class="budget-row"><span>${n} <span class="tag">fixed</span></span><span class="money">${peso(v)}</span></div>`).join('');
+  const perPaxSub = PER_PAX.reduce((s,[,v])=>s+v,0);
+  const fixedSub = FIXED.reduce((s,[,v])=>s+v,0);
+  const total = perPaxSub*pax + fixedSub;
+  rows += `<div class="budget-row total"><span>TOTAL (${pax} pax)</span><span>${peso(total)}</span></div>`;
+  rows += `<div class="budget-row" style="border-bottom:none"><span>Per head</span><span class="money">${peso(total/pax)}</span></div>`;
+  rows += `<p style="margin-top:10px; font-size:12.5px; color:#a9bfa6">⚠️ Mga presyong ito ay <b>estimate</b> base sa nakikita online (₱199–₱290 entrance range). Bago pumunta, tawagan ang resort para sa latest rates! 📞</p>`;
+  return rows;
+}
+function budgetTotal(pax){ return PER_PAX.reduce((s,[,v])=>s+v,0)*pax + FIXED.reduce((s,[,v])=>s+v,0); }
+function updateBudgetCard(){
+  const pax = Math.max(1, +state.pax||10);
+  $('#budgetSummary').textContent = peso(budgetTotal(pax)) + ' • ' + pax + ' pax';
+}
+function updatePackCard(){
+  const n = PACKING.filter(([k])=>state.packing[k]).length;
+  $('#packSummary').textContent = n + ' / ' + PACKING.length + ' nakaimpake' + (n===PACKING.length ? ' — READY NA! 🎉' : '');
+}
+
+/* ================= TIMELINE ================= */
+function renderTimeline(){
+  const t = $('#timeline'); t.innerHTML='';
+  ITINERARY.forEach(it=>{
+    const b = document.createElement('button');
+    b.type='button';
+    b.className = 'tl-item' + (state.done[it.id] ? ' done' : '');
+    b.innerHTML = `<span class="tl-dot"></span><span class="tl-emoji">${it.emoji}</span>
+      <span class="tl-body"><span class="tl-time">${it.time}</span>
+      <h3>${it.title}<span class="donebadge">✅ tapos na</span></h3>
+      <p>${it.short}</p>
+      <span class="tl-hint">👉 Click para sa dialog box</span></span>`;
+    b.addEventListener('click', e=>{
+      e.stopPropagation();
+      const r = b.getBoundingClientRect();
+      bigBurst(r.left + r.width/2, r.top + r.height/2);
+      sfxBoom();
+      openItem(it);
+    });
+    t.appendChild(b);
+  });
+}
+
+/* ================= DIALOG SYSTEM ================= */
+const dlgOverlay = $('#dlgOverlay');
+function openDialog(o){
+  $('#dlgEmoji').textContent = o.emoji || '💬';
+  $('#dlgTitle').textContent = o.title || '';
+  const tm = $('#dlgTime');
+  if(o.time){ tm.hidden=false; tm.textContent=o.time; } else tm.hidden=true;
+  $('#dlgBody').innerHTML = o.body || '';
+  const act = $('#dlgActions'); act.innerHTML='';
+  (o.actions||[]).forEach(a=>{
+    const b = document.createElement('button');
+    b.className = 'btn ' + (a.cls||'gold');
+    b.innerHTML = a.label;
+    b.addEventListener('click', ()=>{ if(a.fn) a.fn(); });
+    act.appendChild(b);
+  });
+  dlgOverlay.classList.add('show');
+  document.body.style.overflow='hidden';
+  sfxSparkle();
+  const box = $('#dlgBox').getBoundingClientRect();
+  setTimeout(()=>bigBurst(box.left+box.width/2, box.top+30, 34), 120);
+}
+function closeDialog(){
+  if(!dlgOverlay.classList.contains('show')) return;
+  dlgOverlay.classList.remove('show');
+  document.body.style.overflow='';
+  sfxPop();
+}
+dlgOverlay.addEventListener('click', e=>{ if(e.target===dlgOverlay) closeDialog(); }); // click sa LABAS = mawawala ✨
+$('#dlgClose').addEventListener('click', closeDialog);
+
+function tipsHTML(tips){ return '<ul>' + tips.map(t=>`<li>✅ ${t}</li>`).join('') + '</ul>'; }
+
+function openItem(it){
+  openDialog({
+    emoji: it.emoji, title: it.title, time: it.time,
+    body: `<p>${it.desc}</p>
+      <p><b class="money">💸 Gastusin: ${it.cost}</b></p>
+      <p><b>📝 Mga paalala:</b></p>${tipsHTML(it.tips)}`,
+    actions: [
+      {label:'✅ Mark as TAPOS NA', fn:()=>{
+        state.done[it.id] = true; saveCurrent(); renderTimeline(); updatePackCard();
+        toast('Tapos na: ' + it.time + ' 🎉','🎉'); sfxBell();
+        const r = $('#dlgBox').getBoundingClientRect(); bigBurst(r.left+r.width/2, r.top+r.height/2, 60);
+        closeDialog();
+      }},
+      {label:'⬅ Balik sa timeline', cls:'', fn:closeDialog}
+    ]
+  });
+}
+
+/* ================= CARD DIALOGS ================= */
+function openCard(key){
+  if(key==='budget'){
+    const pax = Math.max(1, +state.pax||10);
+    openDialog({
+      emoji:'💰', title:'Budget ng Trip', time:'Per ' + pax + ' na tao',
+      body:`<p>I-edit ang bilang ng tao — <b>kusang mag-a-adjust</b> ang buong breakdown!</p>
+        <p style="display:flex; gap:10px; align-items:center"><label for="paxInput"><b>👥 Ilan tayo?</b></label>
+        <input type="number" id="paxInput" min="1" max="50" value="${pax}"></p>
+        <div id="budgetRows">${budgetRows(pax)}</div>`,
+      actions:[{label:'✅ Ayos na ito!', fn:closeDialog}]
+    });
+  }
+  else if(key==='packing'){
+    const rows = PACKING.map(([k,e,n])=>`<label class="pack ${state.packing[k]?'done':''}">
+      <input type="checkbox" data-pack="${k}" ${state.packing[k]?'checked':''}><span>${e} ${n}</span></label>`).join('');
+    openDialog({
+      emoji:'🎒', title:'Packing Checklist', time:'I-check habang nag-iimpake',
+      body:`<p>Auto-save ang mga check mo sa browser — at kasama sila kapag nag-<b>save ka sa Trip Vault</b>! 💾</p>${rows}`,
+      actions:[{label:'✅ Ayos na!', fn:closeDialog}]
+    });
+  }
+  else if(key==='tips'){
+    openDialog({
+      emoji:'💡', title:'Tips & Paalala', time:'GOLD TIPS ng mga nagpunta na',
+      body:`<ul>
+        <li>📞 <b>Tawag muna bago pumunta</b> (0977-841-1643) — magtanong ng latest rates, cottage availability, at kung may event sa araw na pupuntahan ninyo.</li>
+        <li>🌅 <b>Dating ng maaga</b> (bago pa 9AM) — mas malamig, hindi pa masikip, at maganda ang lighting ng photos.</li>
+        <li>💵 <b>Cash ang hari</b> — may mga bayaran na hindi pwedeng GCash. Magdala ng extra 20% sa budget para sa surprises.</li>
+        <li>🧊 <b>Yelo ang BIDA</b> — doblehin ang yelo sa cooler. Walang mas masarap na tubig kung hindi malamig sa init ng Cavite.</li>
+        <li>👕 <b>Matching shirts</b> — group shirt = masaya ang group photo + hindi nawawala ang mga bata sa crowd.</li>
+        <li>🏊 <b>Bantay protocol</b> — isang adult per 2 bata sa pool area. Walang phone-phone sa tabi ng pool!</li>
+        <li>🚗 <b>Bantay ang sasakyan</b> — huwag mag-iwan ng mga gamit na kita sa loob; sabihin sa guard kung aalis kayo nang late.</li>
+        <li>🧨 <b>Fireworks sa bahay na lang</b> — huwag magpaputok sa loob ng resort; sa backyard na natin pag-uwi! 🎆</li>
+      </ul>`,
+      actions:[{label:'✅ Noted po!', fn:closeDialog}]
+    });
+  }
+  else if(key==='directions'){
+    openDialog({
+      emoji:'🗺️', title:'Paano Pumunta sa Torres Farm', time:'~2 oras mula Manila',
+      body:`<p><b>📍 Address:</b> 403 Governor’s Drive, Brgy. Sabang, Naic, Cavite</p>
+      <p><b>🚗 Kung may kotse (recommended!):</b></p>
+      <ul>
+        <li>Manila → <b>CAVITEX</b> (o Coastal Road) → labas sa Kawit → tuloy sa <b>Aguinaldo Highway</b></li>
+        <li>Sa <b>Naic</b>, liko sa <b>Governor’s Drive</b> — nasa gilid na ng daan ang resort</li>
+        <li>Search sa Waze / Google Maps: <b>“Torres Farm and Resort Naic”</b></li>
+      </ul>
+      <p><b>🚌 Kung commute:</b></p>
+      <ul>
+        <li>Sakay sa <b>PITX</b> ng bus papuntang Naic / Tagaytay na dumadaan sa Governor’s Drive</li>
+        <li>Sabihin sa konduktor: “<i>ibaba ako sa Torres Farm, Governor’s Drive, Sabang, Naic</i>” — ~1.5–2 oras</li>
+        <li>Tricycle ride na lang kung malayo ang drop-off sa gate</li>
+      </ul>
+      <p>👉 <a href="https://www.waze.com/live-map/directions/torres-farm-and-resort-403-governors-dr-naic?to=place.w.79167631.791610775.12635503" target="_blank" rel="noopener">Buksan sa Waze 🧭</a> •
+      <a href="https://www.google.com/maps/search/?api=1&query=Torres+Farm+and+Resort+Naic+Cavite" target="_blank" rel="noopener">Buksan sa Google Maps 🗺️</a></p>`,
+      actions:[{label:'✅ Road trip na!', fn:closeDialog}]
+    });
+  }
+  else if(key==='contact'){
+    openDialog({
+      emoji:'📞', title:'Contact & Resort Info', time:'Open 8:00 AM – 11:00 PM daily',
+      body:`<ul>
+        <li>📍 <b>Address:</b> 403 Governor’s Drive, Brgy. Sabang, Naic, Cavite</li>
+        <li>⏰ <b>Oras:</b> 8:00 AM – 11:00 PM (daily) — day tour at overnight stay</li>
+        <li>📱 <b>Contact:</b> <a href="tel:+639778411643">0977-841-1643</a> • <a href="tel:+639171800997">0917-180-0997</a></li>
+        <li>🌐 <b>Website:</b> <a href="https://www.torresfarm.com.ph" target="_blank" rel="noopener">torresfarm.com.ph</a></li>
+        <li>📘 <b>Facebook:</b> <a href="https://www.facebook.com/torresresort" target="_blank" rel="noopener">facebook.com/torresresort</a></li>
+        <li>💧 <b>Mga amenities:</b> pool, kiddie pool, water slide, basketball & tennis court, restaurant, souvenir shop, WiFi sa public areas</li>
+        <li>🛏️ <b>May overnight rooms din</b> (aircon) kung gusto ninyong mag-extend!</li>
+      </ul>
+      <p style="font-size:12.5px; color:#a9bfa6">ℹ️ Base ito sa mga listing online (Expedia, Booking.com, TripAdvisor, Waze). Confirm niyo pa rin sa resort bago pumunta — nababago minsan ang rates at oras.</p>`,
+      actions:[{label:'✅ Save ko na ito!', fn:closeDialog}]
+    });
+  }
+  else if(key==='safety'){
+    openDialog({
+      emoji:'🧨', title:'Lusis & Fireworks Safety Guide', time:'Para sa gabi ng pag-uwi 🎆',
+      body:`<p>Masaya ang paputok — pero mas MASAYA kung walang nasusunog o naaaksidente. Ito ang rules natin:</p>
+      <ul>
+        <li>🇵🇭 <b>Legal na paputok LANG</b> — bawal ang 5-star, pla-pla, super giant, at mga sumasabog sa kamay.</li>
+        <li>🪣 <b>May handa na tubig</b> — isang bucket (o dalawa) + tubo malapit sa area, bago pa magsimula.</li>
+        <li>🧱 <b>Hard na lupa lang</b> — palayo sa mga puno, damo, sasakyan, at mga kable ng kuryente.</li>
+        <li>👶 <b>Mga bata sa loob</b> — manood sila sa bintana o veranda, kasama ang matatanda. Bawal maglapit sa paputok!</li>
+        <li>🚫 <b>Huwag balikan ang hindi sumabog</b> — huhukayin pa ito nang maayos pagkalipas ng 15 minuto, hindi kukunin agad.</li>
+        <li>💨 <b>Sunog ang buhok?</b> — hindi hahagipin! Ibubuhos ang tubig agad-agad.</li>
+        <li>🏥 <b>Alam ang pinakamalapit na hospital</b> — saved sa Waze bago pa magsimula ang show.</li>
+        <li>🐕 <b>Ang mga pets</b> — i-lock sa loob ng bahay, may naka-on na TV para hindi matakot sa ingay.</li>
+      </ul>
+      <p><b>Sunog o aksidente?</b> Tawag agad: <b>911</b> (national emergency) o ang BFP hotline ng Naic.</p>`,
+      actions:[{label:'✅ SAFETY FIRST!', fn:closeDialog}]
+    });
+  }
+}
+document.querySelectorAll('.card[data-dlg]').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    const r = c.getBoundingClientRect();
+    bigBurst(r.left+r.width/2, r.top+r.height/2);
+    sfxBoom();
+    openCard(c.dataset.dlg);
+  });
+});
+
+/* ================= TRIP VAULT (save / load / delete) ================= */
+const vaultOverlay=$('#vaultOverlay'), vaultDrawer=$('#vaultDrawer');
+function openVault(){ vaultOverlay.classList.add('show'); vaultDrawer.classList.add('open'); renderVault(); sfxSparkle(); }
+function closeVault(){ vaultOverlay.classList.remove('show'); vaultDrawer.classList.remove('open'); }
+$('#btnVault').addEventListener('click', openVault);
+vaultOverlay.addEventListener('click', closeVault);
+
+function fmtDate(iso){
+  try{ const d=new Date(iso); return d.toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return iso; }
+}
+function doneCount(st){ return Object.keys(st.done||{}).filter(k=>st.done[k]).length; }
+function packCount(st){ return PACKING.filter(([k])=>st.packing&&st.packing[k]).length; }
+
+function renderVault(){
+  const list=$('#vaultList'); const plans=getPlans(); list.innerHTML='';
+  if(!plans.length){
+    list.innerHTML='<p class="d-sub" style="text-align:center">📭 Wala pang naka-save na plano.<br>I-save na ang trip na ito! 👇</p>';
+    return;
+  }
+  plans.forEach(pl=>{
+    const d=document.createElement('div');
+    d.className='vault-item';
+    d.innerHTML=`<div class="v-name">🎅 ${pl.name}</div>
+      <div class="v-meta">💾 Saved: ${fmtDate(pl.savedAt)} • ✅ ${doneCount(pl.state)}/${ITINERARY.length} stops tapos • 🎒 ${packCount(pl.state)}/${PACKING.length} packed • 👥 ${pl.state.pax||10} pax</div>
+      <div class="v-btns">
+        <button class="btn gold" data-act="load">📥 I-load</button>
+        <button class="btn danger" data-act="del">🗑️ Burahin</button>
+      </div>`;
+    d.querySelector('[data-act=load]').addEventListener('click', ()=>{
+      state = Object.assign({done:{},packing:{},tripDate:'',pax:10}, JSON.parse(JSON.stringify(pl.state)));
+      saveCurrent(); refreshAll(); closeVault();
+      toast('Na-load na: ' + pl.name,'📥'); sfxBell();
+      setTimeout(()=>fireworksShow(4), 300);
+    });
+    d.querySelector('[data-act=del]').addEventListener('click', ()=>{
+      openDialog({
+        emoji:'🗑️', title:'Burahin ang plano?', time:'Delete confirmation',
+        body:`<p>Sigurado ka bang buburahin ang <b>“${pl.name}”</b>? ${doneCount(pl.state)} stop ang naka-mark tapos dito.</p>
+        <p style="color:#ffb3bb">⚠️ Hindi na ito maibabalik pag nabura na!</p>`,
+        actions:[
+          {label:'✅ Oo, burahin mo na!', cls:'red', fn:()=>{
+            setPlans(getPlans().filter(x=>x.id!==pl.id));
+            renderVault(); toast('Binura: ' + pl.name,'🗑️'); sfxPop();
+          }},
+          {label:'↩ Huwag na lang pala', cls:'', fn:closeDialog}
+        ]
+      });
+    });
+    list.appendChild(d);
+  });
+}
+function savePlanNow(){
+  const inp=$('#planName');
+  let name=inp.value.trim() || ('Torres Trip 🎄 ' + (state.tripDate || 'Dec 2026'));
+  const plans=getPlans();
+  plans.unshift({id:'p'+Date.now(), name:name, savedAt:new Date().toISOString(), state:JSON.parse(JSON.stringify(state))});
+  setPlans(plans); renderVault();
+  toast('Naka-save sa vault: ' + name,'💾'); sfxBell();
+  const r=$('#btnVault').getBoundingClientRect(); bigBurst(r.left+r.width/2, r.top, 50);
+}
+$('#btnSavePlan').addEventListener('click', savePlanNow);
+$('#btnWipe').addEventListener('click', ()=>{
+  if(!getPlans().length){ toast('Wala namang laman ang vault! 😅','📭'); return; }
+  openDialog({
+    emoji:'💣', title:'BURAHIN ANG LAHAT?', time:'⚠️ TOTAL WIPE OUT ⚠️',
+    body:`<p>Buburahin mo ang <b>LAHAT (${getPlans().length})</b> ng naka-save na plano sa vault.</p>
+    <p style="color:#ffb3bb">💀 Kasama ang lahat ng checklist, marks, at petsa. WALANG UNDO. Last chance ito!</p>`,
+    actions:[
+      {label:'💣 Oo, I-WIPE OUT ang LAHAT!', cls:'red', fn:()=>{
+        setPlans([]); renderVault(); toast('Vault wiped clean! Parang bago ulit ✨','💣'); sfxBoom();
+        fireworksShow(3);
+      }},
+      {label:'😭 Hindi pala, huwag!', cls:'', fn:closeDialog}
+    ]
+  });
+});
+
+/* ================= TRIP DATE ================= */
+function niceDate(){
+  const el=$('#dateNice');
+  if(!state.tripDate){ el.textContent='— wala pa, pili na! 😉'; return; }
+  try{
+    const d=new Date(state.tripDate+'T12:00:00');
+    el.textContent='✨ ' + d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  }catch(e){ el.textContent=''; }
+}
+$('#tripDate').addEventListener('change', e=>{ state.tripDate=e.target.value; saveCurrent(); niceDate(); });
+/* ================= AUDIO ENGINE (Web Audio API — puro generated, walang external files) ================= */
+let AC=null, masterG=null, noiseBuf=null, sfxOn=true, musicOn=false;
+function ensureAudio(){
+  if(AC) return;
+  try{
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    masterG = AC.createGain(); masterG.gain.value=.9; masterG.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  }catch(e){ AC=null; }
+}
+document.addEventListener('pointerdown', ()=>{ ensureAudio(); if(AC && AC.state==='suspended') AC.resume(); }, {passive:true});
+
+function env(g,t,a,peak,dec){
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(peak,.001), t+a);
+  g.gain.exponentialRampToValueAtTime(.0001, t+a+dec);
+}
+function tone(f,t,dur,type,peak,dest){
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+  o.connect(g); g.connect(dest||masterG);
+  env(g,t,.01,peak||.15,dur);
+  o.start(t); o.stop(t+dur+.15);
+}
+function noiseSfx(t,dur,fType,f0,f1,peak){
+  const src=AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+  const fl=AC.createBiquadFilter(); fl.type=fType; fl.frequency.setValueAtTime(f0,t);
+  if(f1) fl.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=AC.createGain();
+  src.connect(fl); fl.connect(g); g.connect(masterG);
+  env(g,t,.008,peak||.2,dur);
+  src.start(t); src.stop(t+dur+.2);
+}
+function S(fn){ if(!AC||!sfxOn) return; try{ fn(AC.currentTime); }catch(e){} }
+function sfxClick(){ S(t=>tone(880,t,.06,'square',.07)); }
+function sfxPop(){ S(t=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type='sine';
+  o.frequency.setValueAtTime(620,t); o.frequency.exponentialRampToValueAtTime(240,t+.14);
+  o.connect(g); g.connect(masterG); env(g,t,.01,.12,.14); o.start(t); o.stop(t+.3); }); }
+function sfxSparkle(){ S(t=>[1800,2400,3100].forEach((f,i)=>tone(f,t+i*.06,.12,'sine',.06))); }
+function sfxBell(){ S(t=>[1319,1568,2093].forEach((f,i)=>tone(f,t+i*.09,.4,'triangle',.09))); }
+function sfxLusis(){ S(t=>{ for(let i=0;i<7;i++) noiseSfx(t+Math.random()*.45,.04+Math.random()*.05,'bandpass',2500+Math.random()*3500,null,.08+Math.random()*.07); }); }
+function sfxBoom(){ S(t=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type='sine';
+  o.frequency.setValueAtTime(160,t); o.frequency.exponentialRampToValueAtTime(40,t+.5);
+  o.connect(g); g.connect(masterG); env(g,t,.01,.5,.55); o.start(t); o.stop(t+.85);
+  noiseSfx(t,.35,'lowpass',900,200,.28);
+  for(let i=0;i<5;i++) noiseSfx(t+.15+Math.random()*.4,.04,'bandpass',2500+Math.random()*3000,null,.07); }); }
+function sfxWhistle(){ S(t=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type='sine';
+  o.frequency.setValueAtTime(400,t); o.frequency.exponentialRampToValueAtTime(1300,t+.55);
+  o.connect(g); g.connect(masterG); env(g,t,.05,.07,.55); o.start(t); o.stop(t+.8); }); }
+
+/* ---------- Jingle Bells music loop (synthesized) ---------- */
+const NF={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,C3:130.81,G3:196.00};
+const BEAT=60/132;
+const MELODY=[['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],
+ ['E4',1],['G4',1],['C4',1.5],['D4',.5],['E4',4],
+ ['F4',1],['F4',1.5],['F4',.5],['F4',1],['E4',.5],['E4',.5],['E4',1],
+ ['D4',.5],['D4',.5],['E4',1],['D4',2],['G4',2],
+ ['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],
+ ['E4',1],['G4',1],['C4',1.5],['D4',.5],['E4',4],
+ ['F4',1],['F4',1.5],['F4',.5],['F4',1],['E4',.5],['E4',.5],['E4',1],
+ ['G4',1],['G4',1],['F4',1],['D4',1],['C4',4]];
+let musNext=0, musIdx=0, beatTotal=0, musTimer=null;
+function mNote(f,t,d,peak,type){
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type=type||'triangle'; o.frequency.setValueAtTime(f,t);
+  o.connect(g); g.connect(masterG); env(g,t,.02,peak,d);
+  o.start(t); o.stop(t+d+.1);
+}
+function mBell(t){
+  const src=AC.createBufferSource(); src.buffer=noiseBuf;
+  const fl=AC.createBiquadFilter(); fl.type='highpass'; fl.frequency.value=6000;
+  const g=AC.createGain();
+  src.connect(fl); fl.connect(g); g.connect(masterG); env(g,t,.003,.045,.06);
+  src.start(t); src.stop(t+.12);
+}
+function musicScheduler(){
+  if(!AC||!musicOn) return;
+  try{
+    while(musNext < AC.currentTime+.7){
+      const [n,b]=MELODY[musIdx % MELODY.length];
+      mNote(NF[n], musNext, b*BEAT*.92, .12);
+      if(beatTotal%4===0) mNote(beatTotal%8===0?NF.C3:NF.G3, musNext, 2*BEAT, .09, 'sine');
+      if(beatTotal%8===0){ mNote(NF.C4,musNext,4*BEAT,.035,'sine'); mNote(NF.E4,musNext,4*BEAT,.03,'sine'); mNote(NF.G4,musNext,4*BEAT,.03,'sine'); }
+      mBell(musNext); mBell(musNext+BEAT/2);
+      beatTotal+=b; musIdx++; musNext+=b*BEAT;
+    }
+  }catch(e){}
+}
+const btnMusic=$('#btnMusic');
+btnMusic.addEventListener('click', ()=>{
+  ensureAudio(); sfxClick();
+  if(!AC){ toast('Hindi available ang audio sa browser na ito 😢','⚠️'); return; }
+  musicOn=!musicOn;
+  if(musicOn){
+    musNext=AC.currentTime+.15; musIdx=0; beatTotal=0;
+    if(musTimer) clearInterval(musTimer);
+    musTimer=setInterval(musicScheduler,120);
+    btnMusic.textContent='🎵 Pasko Music: ON'; btnMusic.classList.add('on');
+    toast('JINGLE BELLS na! 🎅 Ho-ho-ho!','🎵');
+  }else{
+    clearInterval(musTimer); musTimer=null;
+    btnMusic.textContent='🎵 Pasko Music: OFF'; btnMusic.classList.remove('on');
+    toast('Music paused 🤫','🔇');
+  }
+});
+$('#btnSfx').addEventListener('click', ()=>{
+  ensureAudio(); sfxOn=!sfxOn;
+  $('#btnSfx').textContent='🔊 Sound FX: '+(sfxOn?'ON':'OFF');
+  $('#btnSfx').classList.toggle('on',sfxOn);
+  if(sfxOn) sfxClick();
+});
+
+/* ================= CURSOR TRAIL — Christmas emojis + lusis sparks na sumusunod sa mouse! ================= */
+const EMOJIS=['🎄','✨','❄️','⭐','🎅','🎁','🔔','🎆'];
+let lastTrail=0, lastLusisSnd=0;
+function spawnTrail(x,y){
+  if(document.querySelectorAll('.trail-emoji').length>42) return;
+  const s=document.createElement('span');
+  s.className='trail-emoji';
+  s.textContent=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+  s.style.left=(x-11)+'px'; s.style.top=(y-11)+'px';
+  document.body.appendChild(s);
+  s.addEventListener('animationend', ()=>s.remove());
+  for(let i=0;i<2;i++){
+    const p=document.createElement('span');
+    p.className='trail-spark';
+    p.style.left=(x+Math.random()*14-7)+'px';
+    p.style.top=(y+Math.random()*14-7)+'px';
+    p.style.setProperty('--dx',(Math.random()*34-17)+'px');
+    p.style.setProperty('--dy',(Math.random()*30+12)+'px');
+    document.body.appendChild(p);
+    p.addEventListener('animationend', ()=>p.remove());
+  }
+}
+document.addEventListener('mousemove', e=>{
+  const now=performance.now();
+  if(now-lastTrail<50) return;
+  lastTrail=now;
+  spawnTrail(e.clientX,e.clientY);
+  if(now-lastLusisSnd>220){ lastLusisSnd=now; sfxLusis(); } // fireworks sound effects sa mouse!
+}, {passive:true});
+
+/* ================= SNOW + FIREWORKS CANVAS ================= */
+const snowC=$('#snow'), snowX=snowC.getContext('2d');
+const fwC=$('#fw'), fx=fwC.getContext('2d');
+let flakes=[], parts=[];
+function sizeCanvases(){
+  [snowC,fwC].forEach(c=>{ c.width=innerWidth; c.height=innerHeight; });
+  initFlakes();
+}
+function initFlakes(){
+  flakes=[]; const n=Math.min(150, Math.max(40, Math.floor(innerWidth/9)));
+  for(let i=0;i<n;i++) flakes.push({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:1+Math.random()*2.6, s:.4+Math.random()*1.2, ph:Math.random()*6.28});
+}
+function drawSnow(){
+  snowX.clearRect(0,0,snowC.width,snowC.height);
+  snowX.fillStyle='#fff';
+  flakes.forEach(f=>{
+    f.y+=f.s; f.x+=Math.sin((f.y+f.ph*40)/28)*.35;
+    if(f.y>snowC.height+4){ f.y=-4; f.x=Math.random()*snowC.width; }
+    snowX.globalAlpha=.45+.4*Math.sin((f.y+f.ph*60)/40);
+    snowX.beginPath(); snowX.arc(f.x,f.y,f.r,0,6.283); snowX.fill();
+  });
+  snowX.globalAlpha=1;
+}
+function burst(x,y,n,hue){
+  n=n||60;
+  const h=hue===undefined?Math.random()*360:hue;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*6.283, sp=1.5+Math.random()*5.5;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,dec:.008+Math.random()*.014,
+      c:'hsl('+(h+Math.random()*40-20)+',95%,'+(55+Math.random()*25)+'%)', r:1+Math.random()*2.2, g:.05});
+  }
+}
+function bigBurst(x,y,n){ burst(x,y,n||60); if(AC&&sfxOn) sfxWhistle(); }
+function fountain(x,y,n){
+  n=n||26;
+  for(let i=0;i<n;i++){
+    const a=-Math.PI/2+(Math.random()-.5)*1.1, sp=2+Math.random()*4;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,dec:.02+Math.random()*.03,
+      c:'hsl('+(45+Math.random()*15)+',100%,'+(60+Math.random()*20)+'%)', r:1+Math.random()*1.6, g:.09});
+  }
+}
+function drawFW(){
+  fx.clearRect(0,0,fwC.width,fwC.height);
+  fx.globalCompositeOperation='lighter';
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.vx*=.985; p.vy*=.985; p.l-=p.dec;
+    fx.globalAlpha=Math.max(p.l,0);
+    fx.fillStyle=p.c;
+    fx.beginPath(); fx.arc(p.x,p.y,Math.max(p.r*p.l,.4),0,6.283); fx.fill();
+  }
+  fx.globalAlpha=1; fx.globalCompositeOperation='source-over';
+}
+function loop(){ try{ drawSnow(); drawFW(); if(vrOpen) drawPano(); }catch(e){} requestAnimationFrame(loop); }
+function fireworksShow(bursts){
+  bursts=bursts||8;
+  ensureAudio(); sfxBoom();
+  let i=0;
+  const iv=setInterval(()=>{
+    burst(innerWidth*(.12+Math.random()*.76), innerHeight*(.12+Math.random()*.45), 70+Math.random()*40);
+    sfxWhistle(); setTimeout(sfxBoom,240);
+    if(++i>=bursts) clearInterval(iv);
+  },420);
+  setTimeout(()=>{ fountain(innerWidth*.5,innerHeight-24,42); sfxLusis(); }, bursts*420+180);
+}
+$('#btnShow').addEventListener('click', ()=>{ fireworksShow(10); toast('FIREWORKS SHOW! 🧨 lusis lusis lusis!','🎇'); });
+/* mini fireworks sa bawat click (maliban sa mga button/card/inputs — may sarili silang effects) */
+document.addEventListener('click', e=>{
+  if(e.target.closest('.btn,.card,.tl-item,a,input,label.pack,.drawer')) return;
+  burst(e.clientX,e.clientY,22); sfxBoom();
+});
+sizeCanvases();
+addEventListener('resize', ()=>{ sizeCanvases(); if(vrOpen) sizePano(); });
+loop();
+
+/* ================= 360° VR MODE (procedural panoramic view ng resort @ dusk) ================= */
+const vrEl=$('#vr'), panoC=$('#pano'), pctx=panoC.getContext('2d');
+let pano=null, vrOpen=false, offset=0, vel=0, dragging=false, lastX=0, dragDist=0;
+const PANO_W=4096, PANO_H=1024;
+const HOTSPOTS=[
+ {x:700, y:835, emoji:'🏡', label:'MGA COTTAGE', body:'<p>Ang <b>nipa cottages</b> — ito ang bahay natin buong araw! Dito ang agahan, ang ihaw-ihaw na lunch, ang videoke showdown, at ang tulugan ng mga pagod na bata pagkatapos mag-swimming. 🏠</p><p>💡 Tip: pumili ng cottage na malapit sa pool pero malayo sa walkthrough ng ibang guests.</p>'},
+ {x:1250, y:815, emoji:'🎄', label:'GIANT CHRISTMAS TREE', body:'<p>Ang <b>giant Christmas tree</b> ng resort — ang pinaka-Instagram-worthy spot buong December! 📸 Dito ang group photo natin pagdating at bago umalis.</p><p>💡 Tip: picture habang may light show pa — gabi dito ay another level! ✨</p>'},
+ {x:2075, y:845, emoji:'🏊', label:'SWIMMING POOL + SLIDE', body:'<p>Ang <b>main pool, kiddie pool, at water slide</b> ng Torres Farm! Dito ang pinaka-mabuting oras ng buong trip: 8:30 AM swimming, tapos last swim ng 3 PM.</p><p>💸 Kasama na sa day tour entrance (~\u20B1220–\u20B1290). 💡 Sunscreen muna bago lumusong!</p>'},
+ {x:3100, y:830, emoji:'🎤', label:'VIDEOKE AREA', body:'<p>Ang <b>videoke area</b> — dito magaganap ang “Torres Farm Voice” ng pamilya! 🎶 Karaoke hanggang mapaos, may bingo at card games sa tabi.</p><p>💡 Considerate mode: volume para lahat masiyahan, hindi lang tayo. 😄</p>'},
+ {x:3800, y:825, emoji:'🛍️', label:'SOUVENIR SHOP', body:'<p>Ang <b>souvenir shop</b> — ref magnets, keychains, shirts! 🇵🇭 Dito ang pasalubong run bago mag-checkout nang 5 PM.</p><p>💰 Budget: ~\u20B1600 para sa buong barkada.</p>'}
+];
+function glowDot(g,x,y,r,color,blur){
+  g.save(); g.shadowColor=color; g.shadowBlur=blur||12; g.fillStyle=color;
+  g.beginPath(); g.arc(x,y,r,0,6.283); g.fill(); g.restore();
+}
+function buildPano(){
+  const w=PANO_W,h=PANO_H;
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const g=c.getContext('2d');
+  let gr=g.createLinearGradient(0,0,0,h*.72);
+  gr.addColorStop(0,'#0a1030'); gr.addColorStop(.42,'#2b1560'); gr.addColorStop(.72,'#83306e'); gr.addColorStop(1,'#ff8a55');
+  g.fillStyle=gr; g.fillRect(0,0,w,h*.72);
+  for(let i=0;i<380;i++){
+    g.globalAlpha=.25+Math.random()*.75; g.fillStyle='#fff';
+    g.beginPath(); g.arc(Math.random()*w, Math.random()*h*.45, Math.random()*1.6+.4, 0, 6.283); g.fill();
+  }
+  g.globalAlpha=1;
+  const mx=3100,my=170;
+  let mg=g.createRadialGradient(mx,my,10,mx,my,130);
+  mg.addColorStop(0,'rgba(255,250,220,.9)'); mg.addColorStop(.25,'rgba(255,244,200,.3)'); mg.addColorStop(1,'rgba(255,244,200,0)');
+  g.fillStyle=mg; g.fillRect(mx-140,my-140,280,280);
+  g.fillStyle='#fff6d8'; g.beginPath(); g.arc(mx,my,36,0,6.283); g.fill();
+  function paintedBurst(cx,cy,hue){
+    for(let i=0;i<90;i++){
+      const a=Math.random()*6.283, d=Math.random()*95+15;
+      g.globalAlpha=.12+Math.random()*.5; g.fillStyle='hsl('+(hue+Math.random()*30)+',95%,65%)';
+      g.beginPath(); g.arc(cx+Math.cos(a)*d, cy+Math.sin(a)*d, Math.random()*2.6+.7, 0, 6.283); g.fill();
+    }
+    g.globalAlpha=1;
+  }
+  paintedBurst(900,210,350); paintedBurst(1750,150,120); paintedBurst(2450,260,40); paintedBurst(3500,180,300);
+  g.fillStyle='#101d15';
+  g.beginPath(); g.moveTo(0,h*.72);
+  for(let x=0;x<=w;x+=64){ g.lineTo(x, h*.72-(Math.sin(x/430)*28+Math.sin(x/170)*10+40)); }
+  g.lineTo(w,h*.72); g.closePath(); g.fill();
+  gr=g.createLinearGradient(0,h*.72,0,h);
+  gr.addColorStop(0,'#183317'); gr.addColorStop(1,'#0a1a0c');
+  g.fillStyle=gr; g.fillRect(0,h*.72,w,h*.28);
+  // pool
+  let pg=g.createLinearGradient(0,h*.8,0,h*.8+150);
+  pg.addColorStop(0,'#2e8fd8'); pg.addColorStop(1,'#144a7c');
+  g.fillStyle=pg; g.beginPath(); g.ellipse(2075,h*.8+75,475,75,0,0,6.283); g.fill();
+  g.strokeStyle='rgba(190,230,255,.5)'; g.lineWidth=2;
+  for(let i=0;i<6;i++){ g.beginPath(); const yy=h*.8+30+i*18; g.moveTo(1700+Math.random()*60, yy); g.lineTo(2100+Math.random()*80, yy+4); g.stroke(); }
+  // cottages
+  function cottage(px,py,s,label){
+    g.fillStyle='#3a2b1a'; g.fillRect(px-70*s,py-40*s,140*s,44*s);
+    g.fillStyle='#241a10';
+    g.beginPath(); g.moveTo(px-95*s,py-40*s); g.lineTo(px,py-95*s); g.lineTo(px+95*s,py-40*s); g.closePath(); g.fill();
+    glowDot(g,px-28*s,py-18*s,12*s,'#ffcf7a',20*s);
+    glowDot(g,px+28*s,py-18*s,12*s,'#ffcf7a',20*s);
+    if(label){ g.fillStyle='#ffe9b3'; g.font='bold '+Math.round(18*s)+'px sans-serif'; g.textAlign='center'; g.fillText(label,px,py+22*s); }
+  }
+  cottage(700,h*.8,1.2,'COTTAGE'); cottage(2750,h*.8,1,'COTTAGE'); cottage(3450,h*.82,1.15,'VIDEOKE 🎤');
+  // palms
+  function palm(px,py,s){
+    g.strokeStyle='#23160c'; g.lineWidth=9*s;
+    g.beginPath(); g.moveTo(px,py); g.quadraticCurveTo(px+14*s,py-60*s,px+6*s,py-110*s); g.stroke();
+    for(let i=0;i<7;i++){
+      const a=-Math.PI+i*Math.PI/6+.2;
+      g.lineWidth=5*s;
+      g.beginPath(); g.moveTo(px+6*s,py-110*s);
+      g.quadraticCurveTo(px+6*s+Math.cos(a)*55*s, py-110*s+Math.sin(a)*30*s-8*s, px+6*s+Math.cos(a)*85*s, py-110*s+Math.sin(a)*55*s);
+      g.stroke();
+    }
+  }
+  palm(420,h*.84,1.1); palm(1500,h*.83,.9); palm(2600,h*.84,1.2); palm(3900,h*.83,1);
+  // giant christmas tree
+  const tx=1250, ty=h*.87, tw=115, th=215;
+  for(let i=0;i<4;i++){
+    const lw=tw*(1-i*.2), ly=ty-i*(th/4), lh=th/4+18;
+    g.fillStyle= i%2 ? '#0f3d22' : '#13492a';
+    g.beginPath(); g.moveTo(tx-lw/2,ly); g.lineTo(tx,ly-lh); g.lineTo(tx+lw/2,ly); g.closePath(); g.fill();
+    const cols=['#ff5d6c','#ffd166','#37c96b','#7ec8ff'];
+    for(let j=0;j<8;j++){
+      const lx=tx-lw/2+(j+.5)*(lw/8)+(i%2?8:-8), lyy=ly-10-((j*13+i*7)%(lh-20));
+      glowDot(g,lx,lyy,3.2,cols[(i+j)%4],10);
+    }
+  }
+  glowDot(g,tx,ty-th-6,8,'#ffe27a',28);
+  // souvenir kiosk
+  function kiosk(px,py,label){
+    g.fillStyle='#3a2b1a'; g.fillRect(px-55,py-45,110,48);
+    g.fillStyle='#241a10'; g.beginPath(); g.moveTo(px-70,py-45); g.lineTo(px,py-85); g.lineTo(px+70,py-45); g.closePath(); g.fill();
+    glowDot(g,px-18,py-25,9,'#ffcf7a',14); glowDot(g,px+18,py-25,9,'#ffcf7a',14);
+    g.fillStyle='#ffe9b3'; g.font='bold 15px sans-serif'; g.textAlign='center'; g.fillText(label,px,py+18);
+  }
+  kiosk(3800,h*.8,'SOUVENIR 🛍️');
+  // string lights
+  const poles=[[950,h*.74],[2200,h*.74],[3400,h*.74]];
+  g.strokeStyle='#1a130b'; g.lineWidth=4;
+  poles.forEach(p=>{ g.beginPath(); g.moveTo(p[0],p[1]); g.lineTo(p[0],p[1]-90); g.stroke(); });
+  const scol=['#ffd166','#ff5d6c','#37c96b'];
+  for(let i=0;i<2;i++){
+    const x1=poles[i][0], y1=poles[i][1]-90, x2=poles[i+1][0], y2=poles[i+1][1]-90;
+    g.strokeStyle='rgba(30,24,14,.9)'; g.lineWidth=2;
+    g.beginPath(); g.moveTo(x1,y1); g.quadraticCurveTo((x1+x2)/2,y1+55,x2,y2); g.stroke();
+    for(let t=0;t<=1;t+=.07){
+      const xx=(1-t)*(1-t)*x1+2*(1-t)*t*((x1+x2)/2)+t*t*x2;
+      const yy=(1-t)*(1-t)*y1+2*(1-t)*t*(y1+55)+t*t*y2;
+      glowDot(g,xx,yy,4,scol[Math.floor(t*10)%3],12);
+    }
+  }
+  // picnic tables
+  g.fillStyle='#2a1d10';
+  [[1050,h*.92],[2900,h*.93],[3650,h*.92]].forEach(pt=>{ g.fillRect(pt[0],pt[1],90,10); g.fillRect(pt[0]+10,pt[1]+10,8,22); g.fillRect(pt[0]+72,pt[1]+10,8,22); });
+  return c;
+}
+function sizePano(){ panoC.width=innerWidth; panoC.height=innerHeight; }
+function drawPano(){
+  const cw=panoC.width, ch=panoC.height;
+  if(!cw||!ch) return;
+  const scale=ch/PANO_H;
+  const sliceW=Math.min(PANO_W, cw/scale);
+  if(!dragging){ vel*=.94; offset+=vel; offset-=.22; }
+  offset=((offset%PANO_W)+PANO_W)%PANO_W;
+  const srcX=offset;
+  function drawAt(sx,dx,w2){ pctx.drawImage(pano,sx,0,w2,PANO_H,dx,0,w2*scale,ch); }
+  if(srcX+sliceW<=PANO_W) drawAt(srcX,0,sliceW);
+  else{ const w1=PANO_W-srcX; drawAt(srcX,0,w1); drawAt(0,w1,sliceW-w1); }
+  const now=performance.now()/1000;
+  HOTSPOTS.forEach(hs=>{
+    const sx=((hs.x-offset)%PANO_W+PANO_W)%PANO_W*scale;
+    if(sx>-90 && sx<cw+90){
+      const sy=hs.y*scale, pulse=1+.18*Math.sin(now*3+hs.x);
+      pctx.save(); pctx.globalAlpha=.92;
+      pctx.shadowColor='#ffd166'; pctx.shadowBlur=18;
+      pctx.fillStyle='rgba(10,26,16,.8)';
+      pctx.beginPath(); pctx.arc(sx,sy,20*pulse,0,6.283); pctx.fill();
+      pctx.shadowBlur=0;
+      pctx.strokeStyle='#ffd166'; pctx.lineWidth=2;
+      pctx.beginPath(); pctx.arc(sx,sy,20*pulse,0,6.283); pctx.stroke();
+      pctx.font='20px sans-serif'; pctx.textAlign='center'; pctx.textBaseline='middle';
+      pctx.fillText(hs.emoji,sx,sy+1);
+      pctx.font='bold 13px sans-serif'; pctx.fillStyle='#ffe9b3'; pctx.textBaseline='alphabetic';
+      pctx.fillText(hs.label,sx,sy+38);
+      pctx.restore();
+    }
+  });
+  $('#vrCompass').textContent='🧭 '+Math.round(offset/PANO_W*360)+'°';
+}
+function openVR(){
+  vrOpen=true; vrEl.classList.add('show');
+  if(!pano) pano=buildPano();
+  sizePano(); offset=0; vel=0;
+  document.body.style.overflow='hidden';
+  toast('VR MODE: i-drag para tumanaw sa resort! 🥽','🧭'); sfxBell();
+}
+function closeVR(){ vrOpen=false; vrEl.classList.remove('show'); document.body.style.overflow=''; }
+$('#btnVr').addEventListener('click', ()=>{ ensureAudio(); sfxClick(); openVR(); });
+$('#vrExit').addEventListener('click', closeVR);
+panoC.addEventListener('pointerdown', e=>{
+  dragging=true; dragDist=0; lastX=e.clientX;
+  panoC.classList.add('grabbing');
+  try{ panoC.setPointerCapture(e.pointerId); }catch(err){}
+});
+panoC.addEventListener('pointermove', e=>{
+  if(!dragging) return;
+  const dx=e.clientX-lastX; lastX=e.clientX;
+  offset-=dx; vel=-dx; dragDist+=Math.abs(dx);
+});
+panoC.addEventListener('pointerup', ()=>{ dragging=false; panoC.classList.remove('grabbing'); });
+panoC.addEventListener('pointercancel', ()=>{ dragging=false; panoC.classList.remove('grabbing'); });
+panoC.addEventListener('click', e=>{
+  if(dragDist>8){ dragDist=0; return; } // click matapos ang drag = hindi hotspot
+  const scale=panoC.height/PANO_H;
+  const px=(((e.clientX/scale)+offset)%PANO_W+PANO_W)%PANO_W;
+  let best=null, bd=95;
+  HOTSPOTS.forEach(hs=>{
+    let d=Math.abs(hs.x-px); d=Math.min(d,PANO_W-d);
+    const dy=Math.abs(e.clientY-hs.y*scale);
+    if(d<bd && dy<140){ bd=d; best=hs; }
+  });
+  if(best){
+    sfxSparkle();
+    openDialog({emoji:best.emoji, title:best.label, time:'📍 VR HOTSPOT • Torres Farm', body:best.body, actions:[{label:'✅ Ayos!',fn:closeDialog}]});
+  }
+});
+
+/* ================= TOASTS + INIT ================= */
+function toast(msg,emoji){
+  const d=document.createElement('div');
+  d.className='toast';
+  d.textContent=(emoji||'✨')+' '+msg;
+  $('#toasts').appendChild(d);
+  setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),450); }, 2600);
+}
+function refreshAll(){
+  renderTimeline(); updateBudgetCard(); updatePackCard();
+  $('#tripDate').value=state.tripDate||''; niceDate(); renderVault();
+}
+loadCurrent(); refreshAll();
+/* delegated events sa dialog body (budget pax input + packing checkboxes) */
+$('#dlgBody').addEventListener('input', e=>{
+  if(e.target.id==='paxInput'){
+    state.pax=clampN(parseInt(e.target.value,10)||1,1,50);
+    const rows=$('#budgetRows'); if(rows) rows.innerHTML=budgetRows(state.pax);
+    updateBudgetCard(); saveCurrent();
+  }
+});
+$('#dlgBody').addEventListener('change', e=>{
+  if(e.target.dataset.pack){
+    const k=e.target.dataset.pack;
+    state.packing[k]=e.target.checked;
+    e.target.closest('label.pack').classList.toggle('done',e.target.checked);
+    updatePackCard(); saveCurrent();
+    if(e.target.checked) sfxSparkle();
+  }
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ closeDialog(); closeVault(); if(vrOpen) closeVR(); }
+});
+$('#btnSfx').classList.add('on');
+setTimeout(()=>toast('Welcome! Click ang mga stops — lahat may dialog box 🎄','🎅'), 900);
+</script>
+</body>
+</html>
